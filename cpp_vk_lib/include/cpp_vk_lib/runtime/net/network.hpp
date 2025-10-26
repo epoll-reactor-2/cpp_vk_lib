@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <cstdint>
 
 /*! Used for handling verbose cURL output. */
 extern bool cpp_vk_lib_curl_verbose;

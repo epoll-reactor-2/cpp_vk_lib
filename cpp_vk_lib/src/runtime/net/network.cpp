@@ -1,6 +1,7 @@
 #include "cpp_vk_lib/runtime/net/network.hpp"
 
 #include "callback.hpp"
+#include "cpp_vk_lib/runtime/misc/cppdefs.hpp"
 #include "cpp_vk_lib/runtime/uncopyable.hpp"
 #include "cpp_vk_lib/runtime/unmovable.hpp"
 
@@ -9,6 +10,9 @@
 #include <curl/curl.h>
 #include <map>
 #include <thread>
+
+VK_PUSH_DISABLE_WARNINGS
+VK_DISABLE_GCC_WARNING(-Wdeprecated-declarations)
 
 bool cpp_vk_lib_curl_verbose;
 
@@ -230,7 +234,14 @@ public:
 
     void download(std::string_view filename)
     {
-        std::unique_ptr<FILE, decltype(&fclose)> fp(fopen(filename.data(), "wb"), fclose);
+        struct fclose_operator {
+            void operator()(FILE *file) {
+                fclose(file);
+            }
+        };
+
+        std::unique_ptr<FILE, fclose_operator> fp(fopen(filename.data(), "wb"), fclose_operator{});
+
         if (!fp) {
             std::string msg = fmt::format("failed to open file {}", filename);
             throw std::runtime_error(msg);
@@ -425,3 +436,5 @@ void download(std::string_view url, std::vector<uint8_t>& buffer)
 }
 
 }// namespace runtime::network
+
+VK_POP_DISABLE_WARNINGS
